@@ -1,0 +1,27 @@
+
+[Unit]
+
+Description=AI Attack Chain Analyzer
+
+After=network.target
+
+
+
+[Service]
+
+Type=oneshot
+
+WorkingDirectory=/opt/ai-analysis-service
+
+ExecStart=/opt/ai-analysis-service/.venv/bin/python /opt/ai-analysis-service/wazuh_attack_chain_analyzer.py
+
+User=root
+
+Group=root
+
+
+
+[Install]
+
+WantedBy=multi-user.target
+

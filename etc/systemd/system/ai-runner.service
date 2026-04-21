@@ -1,0 +1,8 @@
+[Unit]
+Description=Run AI analysis periodically
+After=wazuh-manager.service network.target
+Requires=wazuh-manager.service
+[Service]
+Type=oneshot
+ExecStart=/opt/ai-runner.sh
+

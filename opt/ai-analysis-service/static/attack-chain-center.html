@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>攻击链中心</title>
+  <style>
+    :root {
+      --bg: #f3ede3;
+      --bg-accent: #e2d3b2;
+      --panel: rgba(255, 251, 245, 0.92);
+      --panel-strong: #fffaf2;
+      --ink: #1d2833;
+      --muted: #64707a;
+      --line: rgba(29, 40, 51, 0.12);
+      --primary: #0c5c74;
+      --primary-soft: rgba(12, 92, 116, 0.10);
+      --warn: #bf5b29;
+      --warn-soft: rgba(191, 91, 41, 0.12);
+      --ok: #2f6f4f;
+      --ok-soft: rgba(47, 111, 79, 0.12);
+      --critical: #942f24;
+      --shadow: 0 18px 50px rgba(53, 42, 24, 0.12);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(12, 92, 116, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(191, 91, 41, 0.12), transparent 25%),
+        linear-gradient(145deg, #f6f0e6 0%, #efe5d5 45%, #f4efe5 100%);
+      font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .shell {
+      width: min(1540px, calc(100vw - 32px));
+      margin: 20px auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: 24px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -60px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226, 211, 178, 0.52), transparent 66%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(29, 40, 51, 0.06);
+      color: var(--primary);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin: 18px 0 12px;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-stat {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 250, 242, 0.92));
+      border: 1px solid var(--line);
+    }
+
+    .mini-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .mini-value {
+      margin-top: 8px;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .mini-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .content {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    .input,
+    .select,
+    .button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .input,
+    .select {
+      padding: 13px 14px;
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--ink);
+    }
+
+    .input:focus,
+    .select:focus {
+      outline: none;
+      border-color: rgba(12, 92, 116, 0.42);
+      box-shadow: 0 0 0 4px rgba(12, 92, 116, 0.08);
+    }
+
+    .button {
+      padding: 13px 16px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0c5c74, #1a7a8c);
+      color: white;
+      font-weight: 600;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+    }
+
+    .button.ghost {
+      background: transparent;
+      color: var(--primary);
+      border-style: dashed;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      max-height: calc(100vh - 330px);
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .chain-card {
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid rgba(29, 40, 51, 0.09);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 249, 241, 0.96));
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .chain-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(12, 92, 116, 0.24);
+    }
+
+    .chain-card.active {
+      border-color: rgba(12, 92, 116, 0.42);
+      box-shadow: inset 0 0 0 1px rgba(12, 92, 116, 0.18);
+      background: linear-gradient(180deg, rgba(236, 247, 250, 0.96), rgba(255, 250, 242, 0.98));
+    }
+
+    .chain-topline,
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chain-id {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .chain-desc {
+      margin: 10px 0 12px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .badge-row,
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      border: 1px solid transparent;
+    }
+
+    .chip {
+      background: rgba(29, 40, 51, 0.06);
+      color: var(--ink);
+    }
+
+    .severity-low,
+    .urgency-medium {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(12, 92, 116, 0.12);
+    }
+
+    .severity-medium,
+    .urgency-high {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(191, 91, 41, 0.14);
+    }
+
+    .severity-high,
+    .severity-critical,
+    .urgency-immediate {
+      background: rgba(148, 47, 36, 0.10);
+      color: var(--critical);
+      border-color: rgba(148, 47, 36, 0.16);
+    }
+
+    .stage-chip {
+      background: rgba(47, 111, 79, 0.10);
+      color: var(--ok);
+      border-color: rgba(47, 111, 79, 0.14);
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .detail-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .headline {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    .headline-main {
+      display: grid;
+      gap: 14px;
+    }
+
+    .headline-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .headline-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 250, 242, 0.94));
+      border: 1px solid var(--line);
+    }
+
+    .metric .mini-label {
+      font-size: 11px;
+    }
+
+    .metric .mini-value {
+      font-size: 24px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    .section-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .path {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(12, 92, 116, 0.08);
+      color: var(--primary);
+      border: 1px solid rgba(12, 92, 116, 0.12);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .list-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .transition {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .transition strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .kv dt {
+      color: var(--muted);
+    }
+
+    .kv dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .timeline-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 250, 242, 0.96));
+    }
+
+    .timeline-title {
+      margin: 10px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .timeline-meta {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .timeline-meta strong {
+      color: var(--ink);
+    }
+
+    .asset-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .asset-item {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .asset-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .asset-item-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .empty {
+      padding: 32px;
+      border: 1px dashed rgba(29, 40, 51, 0.18);
+      border-radius: var(--radius);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--muted);
+    }
+
+    .loading {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .action-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      display: grid;
+      gap: 10px;
+    }
+
+    .action-history {
+      max-height: 220px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .action-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .action-item-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .action-item-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1180px) {
+      .hero,
+      .workspace,
+      .headline,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .list {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100vw - 18px, 100%);
+        margin: 9px auto 24px;
+      }
+
+      .hero-card,
+      .panel {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .metrics-grid,
+      .hero-stats,
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .headline-title {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <article class="hero-card">
+        <div class="eyebrow">攻击链中心</div>
+        <h1 class="title">把零散告警整理成一条能解释、能处置、能复盘的攻击链。</h1>
+        <p class="subtitle">
+          这个页面直接读取当前 AI 攻击链接口，展示链路摘要、阶段推进、MITRE 映射、处置建议和时间线。
+          它不是传统告警表，而是面向演示和研判的攻击链工作台。
+        </p>
+      </article>
+      <article class="hero-card">
+        <div class="hero-stats" id="heroStats"></div>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">筛选器</h2>
+            <span class="panel-meta" id="filterMeta">准备加载</span>
+          </div>
+          <div class="controls">
+            <input class="input" id="searchInput" type="search" placeholder="搜索链 ID、描述、标签、阶段">
+            <div class="filters-grid">
+              <select class="select" id="severityFilter">
+                <option value="all">全部严重度</option>
+                <option value="critical">严重</option>
+                <option value="high">高</option>
+                <option value="medium">中</option>
+                <option value="low">低</option>
+              </select>
+              <select class="select" id="stageFilter">
+                <option value="all">全部阶段</option>
+              </select>
+            </div>
+            <button class="button" id="refreshButton">刷新攻击链</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">评估结果注入</h2>
+            <span class="panel-meta" id="evaluationMeta">准备加载</span>
+          </div>
+          <div class="controls">
+            <select class="select" id="evaluationResultSelect">
+              <option value="">正在读取评估结果</option>
+            </select>
+            <div class="filters-grid">
+              <button class="button secondary" id="refreshEvaluationButton">刷新评估结果</button>
+              <button class="button" id="injectEvaluationButton">注入到攻击链</button>
+            </div>
+            <div class="panel-meta" id="evaluationHint">默认不自动跑 AI，只把已生成的评估结果手动注入到攻击链前端。</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">攻击链列表</h2>
+            <span class="panel-meta" id="listCount">0 条</span>
+          </div>
+          <div class="list" id="chainList"></div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <div class="empty" id="detailEmpty">
+          <p>正在读取攻击链数据。</p>
+        </div>
+
+        <div class="detail-layout" id="detailView" hidden>
+          <section class="headline">
+            <article class="panel headline-main">
+              <div class="inline-row">
+                <div class="eyebrow" id="detailEyebrow">链路详情</div>
+                <div class="badge-row" id="headlineBadges"></div>
+              </div>
+              <div>
+                <h2 class="headline-title" id="detailTitle">攻击链详情</h2>
+                <p class="headline-subtitle" id="detailSubtitle">等待选择攻击链。</p>
+              </div>
+              <div class="chip-row" id="labelChips"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">概览指标</h2>
+                <span class="panel-meta" id="detailTimeRange"></span>
+              </div>
+              <div class="metrics-grid" id="metricsGrid"></div>
+            </article>
+          </section>
+
+          <section class="split-grid">
+            <div class="section-stack">
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">阶段路径</h2>
+                  <span class="panel-meta">主路径与证据路径分开展示</span>
+                </div>
+                <div class="hint">证据路径</div>
+                <div class="path" id="attackStagePath"></div>
+                <div class="hint" style="margin-top:14px;">主阶段路径</div>
+                <div class="path" id="primaryStagePath"></div>
+                <div class="panel-header" style="margin-top:18px;">
+                  <h3 class="panel-title" style="font-size:18px;">阶段迁移</h3>
+                  <span class="panel-meta" id="transitionMeta"></span>
+                </div>
+                <div class="list-grid" id="transitionsList"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">时间线</h2>
+                  <span class="panel-meta" id="timelineMeta"></span>
+                </div>
+                <div class="chip-row" id="timelineOverview"></div>
+                <div class="timeline-list" id="timelineList" style="margin-top:14px;"></div>
+                <div class="footer-bar">
+                  <button class="button ghost" id="loadMoreButton" hidden>加载更多时间线</button>
+                </div>
+              </article>
+            </div>
+
+            <div class="section-stack">
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">影响范围</h2>
+                  <span class="panel-meta">主机、账户、文件与进程</span>
+                </div>
+                <dl class="kv" id="scopeKv"></dl>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">资产上下文</h2>
+                  <span class="panel-meta" id="assetMeta">待加载</span>
+                </div>
+                <div class="hint">资产分析标签</div>
+                <div class="chip-row" id="assetHighlights" style="margin-top:10px;"></div>
+                <div class="hint" style="margin-top:14px;">资产侧建议动作</div>
+                <div class="chip-row" id="assetActions" style="margin-top:10px;"></div>
+                <div class="asset-list" id="assetList"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">MITRE ATT&CK 映射</h2>
+                  <span class="panel-meta" id="mitreMeta"></span>
+                </div>
+                <div class="hint">战术</div>
+                <div class="chip-row" id="mitreTactics" style="margin-top:10px;"></div>
+                <div class="hint" style="margin-top:14px;">技术</div>
+                <div class="chip-row" id="mitreTechniques" style="margin-top:10px;"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">响应建议</h2>
+                  <span class="panel-meta" id="responseMeta"></span>
+                </div>
+                <div class="chip-row" id="responseTopline"></div>
+                <p class="headline-subtitle" id="responseSummary" style="margin-top:14px;"></p>
+                <div class="hint" style="margin-top:14px;">自动动作</div>
+                <div class="chip-row" id="autoActions" style="margin-top:10px;"></div>
+                <div class="hint" style="margin-top:14px;">人工动作</div>
+                <div class="chip-row" id="manualActions" style="margin-top:10px;"></div>
+                <div class="hint" style="margin-top:14px;">取证与恢复</div>
+                <div class="chip-row" id="forensicsActions" style="margin-top:10px;"></div>
+                <div class="chip-row" id="recoveryActions" style="margin-top:10px;"></div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      chains: [],
+      filteredChains: [],
+      evaluationResults: [],
+      selectedId: null,
+      detail: null,
+      timelineItems: [],
+      timelineLimit: 30,
+      hasMoreTimeline: false,
+      loading: false,
+      injecting: false,
+    };
+
+    const els = {
+      heroStats: document.getElementById("heroStats"),
+      filterMeta: document.getElementById("filterMeta"),
+      searchInput: document.getElementById("searchInput"),
+      severityFilter: document.getElementById("severityFilter"),
+      stageFilter: document.getElementById("stageFilter"),
+      refreshButton: document.getElementById("refreshButton"),
+      evaluationMeta: document.getElementById("evaluationMeta"),
+      evaluationResultSelect: document.getElementById("evaluationResultSelect"),
+      refreshEvaluationButton: document.getElementById("refreshEvaluationButton"),
+      injectEvaluationButton: document.getElementById("injectEvaluationButton"),
+      evaluationHint: document.getElementById("evaluationHint"),
+      listCount: document.getElementById("listCount"),
+      chainList: document.getElementById("chainList"),
+      detailEmpty: document.getElementById("detailEmpty"),
+      detailView: document.getElementById("detailView"),
+      detailEyebrow: document.getElementById("detailEyebrow"),
+      headlineBadges: document.getElementById("headlineBadges"),
+      detailTitle: document.getElementById("detailTitle"),
+      detailSubtitle: document.getElementById("detailSubtitle"),
+      labelChips: document.getElementById("labelChips"),
+      detailTimeRange: document.getElementById("detailTimeRange"),
+      metricsGrid: document.getElementById("metricsGrid"),
+      attackStagePath: document.getElementById("attackStagePath"),
+      primaryStagePath: document.getElementById("primaryStagePath"),
+      transitionMeta: document.getElementById("transitionMeta"),
+      transitionsList: document.getElementById("transitionsList"),
+      scopeKv: document.getElementById("scopeKv"),
+      assetMeta: document.getElementById("assetMeta"),
+      assetHighlights: document.getElementById("assetHighlights"),
+      assetActions: document.getElementById("assetActions"),
+      assetList: document.getElementById("assetList"),
+      mitreMeta: document.getElementById("mitreMeta"),
+      mitreTactics: document.getElementById("mitreTactics"),
+      mitreTechniques: document.getElementById("mitreTechniques"),
+      responseMeta: document.getElementById("responseMeta"),
+      responseTopline: document.getElementById("responseTopline"),
+      responseSummary: document.getElementById("responseSummary"),
+      autoActions: document.getElementById("autoActions"),
+      manualActions: document.getElementById("manualActions"),
+      forensicsActions: document.getElementById("forensicsActions"),
+      recoveryActions: document.getElementById("recoveryActions"),
+      timelineMeta: document.getElementById("timelineMeta"),
+      timelineOverview: document.getElementById("timelineOverview"),
+      timelineList: document.getElementById("timelineList"),
+      loadMoreButton: document.getElementById("loadMoreButton"),
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;",
+      }[char]));
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "未记录";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+
+    function formatPercent(value) {
+      return `${Math.round(Number(value || 0) * 100)}%`;
+    }
+
+    function classForSeverity(value) {
+      return `severity-${String(value || "low").toLowerCase()}`;
+    }
+
+    function classForUrgency(value) {
+      return `urgency-${String(value || "medium").toLowerCase()}`;
+    }
+
+    function displaySeverity(value) {
+      const key = String(value || "low").toLowerCase();
+      const labels = {
+        critical: "严重",
+        high: "高",
+        medium: "中",
+        low: "低",
+      };
+      return labels[key] || String(value || "未知");
+    }
+
+    function displayUrgency(value) {
+      const key = String(value || "medium").toLowerCase();
+      const labels = {
+        immediate: "立即",
+        high: "高",
+        medium: "中",
+        low: "低",
+      };
+      return labels[key] || String(value || "未知");
+    }
+
+    function displayUnknown(value, fallback = "未知") {
+      if (value === null || value === undefined || value === "") {
+        return fallback;
+      }
+      const text = String(value);
+      const normalized = text.toLowerCase();
+      if (normalized === "unknown" || normalized === "rule-unknown") {
+        return fallback;
+      }
+      return text;
+    }
+
+    function displayFimState(value) {
+      const key = String(value || "").toLowerCase();
+      if (key === "enabled") return "已启用";
+      if (key === "disabled") return "未启用";
+      if (key === "unknown" || !key) return "未知";
+      return String(value);
+    }
+
+    function chip(content, className = "") {
+      return `<span class="chip ${className}">${escapeHtml(content)}</span>`;
+    }
+
+    function badge(content, className = "") {
+      return `<span class="badge ${className}">${escapeHtml(content)}</span>`;
+    }
+
+    function renderHeroStats() {
+      const total = state.chains.length;
+      const highRisk = state.chains.filter((item) => ["high", "critical"].includes(String(item.severity))).length;
+      const immediate = state.chains.filter((item) => String(item.response_urgency) === "immediate").length;
+      const avgRisk = total ? Math.round(state.chains.reduce((sum, item) => sum + Number(item.risk_score || 0), 0) / total) : 0;
+
+      els.heroStats.innerHTML = [
+        ["攻击链总数", total, "当前列表中可直接进入研判的链路总量"],
+        ["高危链", highRisk, "严重度为高/严重的链路"],
+        ["立即响应", immediate, "建议紧急度为“立即”的链路"],
+        ["平均风险分", avgRisk, "用于快速评估当前攻击面压力"],
+      ].map(([label, value, note]) => `
+        <div class="mini-stat">
+          <div class="mini-label">${escapeHtml(label)}</div>
+          <div class="mini-value">${escapeHtml(value)}</div>
+          <div class="mini-note">${escapeHtml(note)}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildStageFilterOptions() {
+      const stages = Array.from(new Set(
+        state.chains
+          .map((item) => item.current_stage)
+          .filter(Boolean)
+      )).sort();
+
+      const current = els.stageFilter.value;
+      els.stageFilter.innerHTML = `<option value="all">全部阶段</option>${stages
+        .map((stage) => `<option value="${escapeHtml(stage)}">${escapeHtml(stage)}</option>`)
+        .join("")}`;
+
+      if (stages.includes(current)) {
+        els.stageFilter.value = current;
+      }
+    }
+
+    function applyFilters() {
+      const search = els.searchInput.value.trim().toLowerCase();
+      const severity = els.severityFilter.value;
+      const stage = els.stageFilter.value;
+
+      state.filteredChains = state.chains.filter((item) => {
+        const haystack = [
+          item.id,
+          item.description_summary,
+          ...(item.case_labels || []),
+          ...(item.attack_stage_path || []),
+          item.current_stage,
+        ].join(" ").toLowerCase();
+
+        if (search && !haystack.includes(search)) {
+          return false;
+        }
+        if (severity !== "all" && item.severity !== severity) {
+          return false;
+        }
+        if (stage !== "all" && item.current_stage !== stage) {
+          return false;
+        }
+        return true;
+      });
+
+      els.filterMeta.textContent = `当前筛出 ${state.filteredChains.length} / ${state.chains.length} 条`;
+      els.listCount.textContent = `${state.filteredChains.length} 条`;
+      renderChainList();
+
+      if (!state.filteredChains.length) {
+        state.selectedId = null;
+        state.detail = null;
+        state.timelineItems = [];
+        state.hasMoreTimeline = false;
+        renderEmpty("当前筛选条件下没有攻击链。");
+        return;
+      }
+
+      const stillExists = state.filteredChains.some((item) => item.id === state.selectedId);
+      if (!stillExists) {
+        selectChain(state.filteredChains[0].id);
+        return;
+      }
+
+      renderChainList();
+    }
+
+    function renderChainList() {
+      if (!state.filteredChains.length) {
+        els.chainList.innerHTML = `<div class="empty">没有可展示的攻击链。</div>`;
+        return;
+      }
+
+      els.chainList.innerHTML = state.filteredChains.map((item) => {
+        const active = item.id === state.selectedId ? "active" : "";
+        const stage = item.current_stage || "unknown";
+        const actions = Array.isArray(item.recommended_actions) ? item.recommended_actions.slice(0, 2).join(" / ") : "";
+        return `
+          <article class="chain-card ${active}" data-chain-id="${escapeHtml(item.id)}">
+            <div class="chain-topline">
+              <div class="chain-id">${escapeHtml(item.id)}</div>
+              ${badge(displaySeverity(item.severity || "low"), classForSeverity(item.severity))}
+            </div>
+            <p class="chain-desc">${escapeHtml(item.description_summary || "暂无摘要")}</p>
+            <div class="badge-row">
+              ${badge(displayUnknown(stage, "未知阶段"), "stage-chip")}
+              ${badge(`风险 ${item.risk_score || 0}`)}
+              ${badge(displayUrgency(item.response_urgency || "medium"), classForUrgency(item.response_urgency))}
+            </div>
+            <div class="timeline-meta">
+              <strong>${escapeHtml(item.event_count || 0)}</strong> 个事件 ·
+              主机 <strong>${escapeHtml(item.host_count || 0)}</strong> ·
+              ${escapeHtml(actions || "等待处置建议")}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      els.chainList.querySelectorAll(".chain-card").forEach((node) => {
+        node.addEventListener("click", () => selectChain(node.dataset.chainId));
+      });
+    }
+
+    function renderEmpty(message) {
+      els.detailView.hidden = true;
+      els.detailEmpty.hidden = false;
+      els.detailEmpty.innerHTML = `<p>${escapeHtml(message)}</p>`;
+    }
+
+    function selectedEvaluationItem() {
+      return state.evaluationResults.find((item) => item.summary_path === els.evaluationResultSelect.value) || null;
+    }
+
+    function syncActionButtons() {
+      const hasEval = Boolean(selectedEvaluationItem());
+      els.refreshButton.disabled = state.loading || state.injecting;
+      els.loadMoreButton.disabled = state.loading || state.injecting;
+      els.refreshEvaluationButton.disabled = state.loading || state.injecting;
+      els.injectEvaluationButton.disabled = state.loading || state.injecting || !hasEval;
+    }
+
+    function renderEvaluationSelection() {
+      const item = selectedEvaluationItem();
+      if (!item) {
+        els.evaluationHint.textContent = "默认不自动跑 AI，只把已生成的评估结果手动注入到攻击链前端。";
+        syncActionButtons();
+        return;
+      }
+
+      const injected = item.injected ? `已注入 ${item.chain_id}` : "尚未注入";
+      els.evaluationHint.textContent = `${item.scenario} ｜ ${formatDateTime(item.evaluated_at)} ｜ 阶段 ${item.matched_stage_count}/${item.scored_stage_count} ｜ 准确率 ${formatPercent(item.stage_accuracy)} ｜ ${injected}`;
+      syncActionButtons();
+    }
+
+    function renderEvaluationOptions(preferredValue = "") {
+      const current = preferredValue || els.evaluationResultSelect.value;
+      if (!state.evaluationResults.length) {
+        els.evaluationResultSelect.innerHTML = `<option value="">没有可注入的评估结果</option>`;
+        els.evaluationMeta.textContent = "0 条";
+        renderEvaluationSelection();
+        return;
+      }
+
+      els.evaluationResultSelect.innerHTML = state.evaluationResults.map((item) => {
+        const suffix = item.injected ? "｜ 已注入" : "";
+        const label = `${item.scenario} ｜ ${formatDateTime(item.evaluated_at)} ｜ ${item.matched_stage_count}/${item.scored_stage_count} ｜ ${formatPercent(item.stage_accuracy)}${suffix}`;
+        return `<option value="${escapeHtml(item.summary_path)}">${escapeHtml(label)}</option>`;
+      }).join("");
+
+      if (state.evaluationResults.some((item) => item.summary_path === current)) {
+        els.evaluationResultSelect.value = current;
+      }
+      els.evaluationMeta.textContent = `${state.evaluationResults.length} 条可选`;
+      renderEvaluationSelection();
+    }
+
+    function setLoading(flag) {
+      state.loading = flag;
+      els.detailView.classList.toggle("loading", flag);
+      syncActionButtons();
+    }
+
+    function setInjecting(flag) {
+      state.injecting = flag;
+      syncActionButtons();
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!response.ok) {
+        throw new Error(`请求失败：${response.status}`);
+      }
+      return response.json();
+    }
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        let detail = `请求失败：${response.status}`;
+        try {
+          const body = await response.json();
+          if (body && body.detail) {
+            detail = String(body.detail);
+          }
+        } catch (error) {
+        }
+        throw new Error(detail);
+      }
+      return response.json();
+    }
+
+    async function loadEvaluationResults(preferredValue = "") {
+      try {
+        const payload = await fetchJson("/evaluation-results?limit=200");
+        state.evaluationResults = Array.isArray(payload.items) ? payload.items : [];
+        renderEvaluationOptions(preferredValue);
+      } catch (error) {
+        state.evaluationResults = [];
+        els.evaluationResultSelect.innerHTML = `<option value="">读取失败</option>`;
+        els.evaluationMeta.textContent = "读取失败";
+        els.evaluationHint.textContent = `读取评估结果失败：${error.message}`;
+        syncActionButtons();
+      }
+    }
+
+    async function injectSelectedEvaluation() {
+      const item = selectedEvaluationItem();
+      if (!item) {
+        els.evaluationHint.textContent = "请先选择一条评估结果。";
+        syncActionButtons();
+        return;
+      }
+
+      setInjecting(true);
+      els.evaluationMeta.textContent = "正在注入";
+      try {
+        const payload = await postJson("/evaluation-results/inject", {
+          summary_path: item.summary_path,
+        });
+        els.evaluationHint.textContent = `已注入 ${payload.chain_id}，正在刷新攻击链列表。`;
+        await loadEvaluationResults(item.summary_path);
+        els.searchInput.value = "";
+        els.severityFilter.value = "all";
+        els.stageFilter.value = "all";
+        await loadChains();
+        if (state.chains.some((chain) => chain.id === payload.chain_id)) {
+          selectChain(payload.chain_id);
+        } else {
+          els.evaluationHint.textContent = `已注入 ${payload.chain_id}，但当前列表未找到这条链。`;
+        }
+        els.evaluationMeta.textContent = payload.created ? "注入完成" : "已更新";
+      } catch (error) {
+        els.evaluationMeta.textContent = "注入失败";
+        els.evaluationHint.textContent = `注入失败：${error.message}`;
+      } finally {
+        setInjecting(false);
+      }
+    }
+
+    function normalizeLegacyDetail(payload) {
+      const chain = payload.attack_chain || {};
+      const response = chain.response_plan || {};
+      const impact = chain.impact_scope || {};
+      const mitre = chain.mitre || {};
+      const timeline = Array.isArray(chain.timeline) ? chain.timeline : [];
+      return {
+        id: chain.id,
+        timestamp: payload.timestamp,
+        summary: {
+          id: chain.id,
+          status: chain.status,
+          severity: chain.severity,
+          confidence: chain.confidence,
+          timestamp: payload.timestamp,
+          first_seen: chain.first_seen,
+          last_seen: chain.last_seen,
+          event_count: chain.event_count,
+          max_level: chain.max_level,
+          description_summary: chain.description_summary,
+          attack_stage_path: chain.attack_stage_path || [],
+          primary_stage_path: chain.primary_stage_path || [],
+          current_stage: chain.current_stage,
+          involved_agents: chain.involved_agents || [],
+          attacker_ips: chain.attacker_ips || [],
+          target_users: chain.target_users || [],
+          case_labels: chain.case_labels || [],
+          mitre_tactics: mitre.tactics || [],
+          mitre_technique_ids: mitre.technique_ids || [],
+          mitre_coverage: mitre.coverage || 0,
+          host_count: impact.host_count || 0,
+          affected_user_count: impact.affected_user_count || 0,
+          risk_score: impact.risk_score || 0,
+          playbook: response.playbook || "",
+          approval_required: response.approval_required || false,
+          response_urgency: response.urgency || "medium",
+          recommended_actions: response.automated_actions || [],
+          response_summary: response.summary || "",
+          duration_sec: chain.duration_sec || 0,
+        },
+        stages: {
+          attack_stage_path: chain.attack_stage_path || [],
+          primary_stage_path: chain.primary_stage_path || [],
+          current_stage: chain.current_stage || "Unknown",
+          stage_hits: chain.stage_hits || {},
+          stage_evidence_hits: chain.stage_evidence_hits || {},
+          stage_transitions: chain.stage_transitions || [],
+        },
+        scope: {
+          involved_agents: chain.involved_agents || [],
+          agent_ids: chain.agent_ids || [],
+          attacker_ips: chain.attacker_ips || [],
+          target_users: chain.target_users || [],
+          commands_executed: chain.commands_executed || [],
+          processes: chain.processes || [],
+          files: chain.files || [],
+          impact_scope: impact,
+        },
+        mitre: {
+          tactics: mitre.tactics || [],
+          techniques: mitre.techniques || [],
+          technique_ids: mitre.technique_ids || [],
+          top_techniques: mitre.top_techniques || [],
+          mapped_event_count: mitre.mapped_event_count || 0,
+          coverage: mitre.coverage || 0,
+        },
+        response: {
+          playbook: response.playbook || "",
+          urgency: response.urgency || "medium",
+          approval_required: response.approval_required || false,
+          automated_actions: response.automated_actions || [],
+          manual_actions: response.manual_actions || [],
+          forensics_actions: response.forensics_actions || [],
+          recovery_actions: response.recovery_actions || [],
+          response_targets: response.response_targets || {},
+          tags: response.tags || [],
+          summary: response.summary || "",
+          rationale: response.rationale || [],
+        },
+        profile: chain.attacker_profile || {},
+        timeline: {
+          total: timeline.length,
+          offset: 0,
+          limit: timeline.length,
+          has_more: false,
+          overview: {
+            event_count: timeline.length,
+            agents: chain.involved_agents || [],
+            users: chain.target_users || [],
+            src_ips: chain.attacker_ips || [],
+            dst_ips: impact.dst_ips || [],
+            processes: chain.processes || [],
+            files: chain.files || [],
+          },
+          items: timeline.map((event) => ({
+            timestamp: event.timestamp,
+            agent: { id: event.agent_id, name: event.agent_name },
+            network: { src_ip: event.src_ip, dst_ip: event.dst_ip },
+            subject: {
+              user: event.user,
+              command: event.command,
+              process: event.process,
+              file_path: event.file_path,
+              event_action: event.event_action,
+            },
+            rule: {
+              id: event.rule_id,
+              level: event.rule_level,
+              description: event.rule_description,
+              decoder: event.decoder,
+              location: event.location,
+            },
+            stage: {
+              primary: event.attack_stage || "Unknown",
+              candidates: event.attack_stage_candidates || [],
+              confidence: event.stage_confidence || 0,
+              reason: event.stage_reason || "",
+              score_map: event.stage_score_map || {},
+              reasons: event.stage_reasons || {},
+            },
+            mitre: {
+              tactics: event.mitre_tactics || [],
+              techniques: event.mitre_techniques || [],
+              technique_ids: event.mitre_technique_ids || [],
+              reason: event.mitre_reason || "",
+            },
+          })),
+        },
+      };
+    }
+
+    function renderChips(container, values, className = "") {
+      const list = Array.isArray(values) && values.length ? values : ["暂无"];
+      container.innerHTML = list.map((value) => chip(value, className)).join("");
+    }
+
+    function renderPath(container, values) {
+      const list = Array.isArray(values) && values.length ? values : ["unknown"];
+      container.innerHTML = list.map((stage, index) => `
+        ${index ? '<span class="arrow">→</span>' : ""}
+        <span class="stage-pill">${escapeHtml(displayUnknown(stage, "未知阶段"))}</span>
+      `).join("");
+    }
+
+    function renderKeyValue(container, rows) {
+      container.innerHTML = rows.map(([key, value]) => `
+        <dt>${escapeHtml(key)}</dt>
+        <dd>${escapeHtml(value)}</dd>
+      `).join("");
+    }
+
+    function renderDetail() {
+      const detail = state.detail;
+      if (!detail) {
+        renderEmpty("没有选中的攻击链。");
+        return;
+      }
+
+      const summary = detail.summary || {};
+      const stages = detail.stages || {};
+      const scope = detail.scope || {};
+      const impact = scope.impact_scope || {};
+      const agentAssets = Array.isArray(scope.agent_assets) ? scope.agent_assets : [];
+      const assetAnalysis = scope.asset_analysis || summary.asset_analysis || {};
+      const response = detail.response || {};
+      const mitre = detail.mitre || {};
+      const timeline = detail.timeline || {};
+
+      els.detailView.hidden = false;
+      els.detailEmpty.hidden = true;
+
+      els.detailEyebrow.textContent = `${displayUnknown(summary.current_stage, "未知阶段")} · ${summary.id || detail.id}`;
+      els.detailTitle.textContent = summary.description_summary || summary.id || "攻击链详情";
+      els.detailSubtitle.textContent = `当前阶段：${displayUnknown(summary.current_stage, "未知阶段")} ｜ 主机 ${summary.host_count || 0} ｜ 事件 ${summary.event_count || 0} ｜ 置信度 ${summary.confidence || 0}`;
+      els.detailTimeRange.textContent = `${formatDateTime(summary.first_seen)} — ${formatDateTime(summary.last_seen)}`;
+
+      els.headlineBadges.innerHTML = [
+        badge(displaySeverity(summary.severity || "low"), classForSeverity(summary.severity)),
+        badge(`风险 ${summary.risk_score || 0}`),
+        badge(displayUrgency(summary.response_urgency || "medium"), classForUrgency(summary.response_urgency)),
+        summary.approval_required ? badge("需要审批", "urgency-high") : badge("可直接研判"),
+      ].join("");
+
+      renderChips(els.labelChips, summary.case_labels || []);
+
+      els.metricsGrid.innerHTML = [
+        ["事件数", summary.event_count || 0, "链中关联日志数量"],
+        ["影响主机", summary.host_count || 0, "当前链覆盖的终端范围"],
+        ["影响账户", summary.affected_user_count || 0, "当前链命中的用户数量"],
+        ["MITRE 覆盖", `${Math.round((summary.mitre_coverage || 0) * 100)}%`, "映射到 ATT&CK 的比例"],
+      ].map(([label, value, note]) => `
+        <div class="metric">
+          <div class="mini-label">${escapeHtml(label)}</div>
+          <div class="mini-value">${escapeHtml(value)}</div>
+          <div class="mini-note">${escapeHtml(note)}</div>
+        </div>
+      `).join("");
+
+      renderPath(els.attackStagePath, stages.attack_stage_path || []);
+      renderPath(els.primaryStagePath, stages.primary_stage_path || []);
+
+      const transitions = Array.isArray(stages.stage_transitions) ? stages.stage_transitions : [];
+      els.transitionMeta.textContent = `${transitions.length} 次阶段切换`;
+      els.transitionsList.innerHTML = transitions.length ? transitions.map((item) => `
+        <div class="transition">
+          <strong>${escapeHtml(displayUnknown(item.stage, "未知阶段"))}</strong>
+          <div class="timeline-meta">${escapeHtml(formatDateTime(item.timestamp))}</div>
+          <div class="timeline-meta">${escapeHtml(item.reason || "未记录触发原因")}</div>
+        </div>
+      `).join("") : `<div class="empty">暂无阶段迁移记录。</div>`;
+
+      renderKeyValue(els.scopeKv, [
+        ["链 ID", summary.id || detail.id || "未记录"],
+        ["目标用户", (scope.target_users || []).join("、") || "未记录"],
+        ["攻击源 IP", (scope.attacker_ips || []).join("、") || "未记录"],
+        ["进程", (scope.processes || []).join("、") || "未记录"],
+        ["文件", (scope.files || []).join("、") || "未记录"],
+        ["执行命令", (scope.commands_executed || []).join("；") || "未记录"],
+        ["横向移动", impact.lateral_movement ? "是" : "否"],
+        ["风险分", impact.risk_score || 0],
+      ]);
+
+      const platformText = Array.isArray(assetAnalysis.platforms) && assetAnalysis.platforms.length
+        ? assetAnalysis.platforms.join(" / ")
+        : "未知";
+      const fimCoverage = Number(assetAnalysis.fim_coverage || 0);
+      els.assetMeta.textContent = `资产 ${agentAssets.length} 台 ｜ 平台 ${platformText} ｜ FIM ${Math.round(fimCoverage * 100)}%`;
+      renderChips(els.assetHighlights, assetAnalysis.highlights || []);
+      renderChips(els.assetActions, assetAnalysis.recommended_actions || []);
+
+      els.assetList.innerHTML = agentAssets.length ? agentAssets.map((item) => {
+        const name = item.name || item.id || item.ip || "未知";
+        const osText = [item.os_name, item.os_version, item.os_arch].filter(Boolean).join(" ");
+        const fim = item.fim || {};
+        const fimState = fim.enabled ? "enabled" : "unknown";
+        const status = item.connection_status || "unknown";
+        const statusText = displayUnknown(status, "未知");
+        const osDisplay = displayUnknown(osText || item.os_platform, "未知");
+        const lines = [
+          `编号 ${item.id || "?"} ｜ IP ${item.ip || "?"} ｜ 用户 ${item.ssh_user || "?"}`,
+          `系统 ${osDisplay} ｜ 状态 ${statusText}`,
+          `FIM ${displayFimState(fimState)}${fim.last_event ? ` ｜ 最近 FIM ${formatDateTime(fim.last_event)}` : ""}`,
+        ];
+        return `
+          <article class="asset-item">
+            <strong>${escapeHtml(name)}</strong>
+            <div class="asset-item-meta">${escapeHtml(lines.join(" ｜ "))}</div>
+          </article>
+        `;
+      }).join("") : `<div class="empty">暂无资产明细。</div>`;
+
+      const techniqueNames = (mitre.top_techniques || mitre.techniques || []).map((item) => {
+        if (typeof item === "string") return item;
+        const id = item.id || "";
+        const name = item.name || "";
+        return [id, name].filter(Boolean).join(" · ");
+      });
+
+      els.mitreMeta.textContent = `映射事件 ${mitre.mapped_event_count || 0} 个`;
+      renderChips(els.mitreTactics, mitre.tactics || [], "stage-chip");
+      renderChips(els.mitreTechniques, techniqueNames.length ? techniqueNames : (mitre.technique_ids || []));
+
+      els.responseMeta.textContent = response.playbook || "未绑定剧本";
+      els.responseTopline.innerHTML = [
+        badge(displayUrgency(response.urgency || "medium"), classForUrgency(response.urgency)),
+        badge(response.approval_required ? "审批必需" : "无需审批"),
+        ...(response.tags || []).map((item) => badge(item)),
+      ].join("");
+      els.responseSummary.textContent = response.summary || "暂无响应摘要。";
+      renderChips(els.autoActions, response.automated_actions || []);
+      renderChips(els.manualActions, response.manual_actions || []);
+      renderChips(els.forensicsActions, response.forensics_actions || []);
+      renderChips(els.recoveryActions, response.recovery_actions || []);
+
+      const overview = timeline.overview || {};
+      els.timelineMeta.textContent = `已加载 ${state.timelineItems.length} / ${timeline.total || 0} 个时间线事件`;
+      els.timelineOverview.innerHTML = [
+        chip(`主机：${(overview.agents || []).join(" / ") || "未记录"}`),
+        chip(`用户：${(overview.users || []).join(" / ") || "未记录"}`),
+        chip(`源 IP：${(overview.src_ips || []).join(" / ") || "未记录"}`),
+        chip(`目标 IP：${(overview.dst_ips || []).join(" / ") || "未记录"}`),
+      ].join("");
+
+      els.timelineList.innerHTML = state.timelineItems.length ? state.timelineItems.map((item) => {
+        const stage = item.stage || {};
+        const rule = item.rule || {};
+        const subject = item.subject || {};
+        const mitrePart = item.mitre || {};
+        const ruleLine = `${displayUnknown(rule.id, "规则未知")} · L${rule.level ?? "?"} · ${displayUnknown(rule.decoder, "未知")}`;
+        const secondary = [
+          subject.user && subject.user !== "unknown" ? `用户 ${subject.user}` : "",
+          subject.process && subject.process !== "unknown" ? `进程 ${subject.process}` : "",
+          subject.file_path && subject.file_path !== "unknown" ? `文件 ${subject.file_path}` : "",
+          subject.command && subject.command !== "unknown" ? `命令 ${subject.command}` : "",
+        ].filter(Boolean).join(" ｜ ");
+        return `
+          <article class="timeline-item">
+            <div class="inline-row">
+              <div class="badge-row">
+                ${badge(displayUnknown(stage.primary, "未知阶段"), "stage-chip")}
+                ${badge(`${Math.round(Number(stage.confidence || 0) * 100)}%`)}
+              </div>
+              <div class="panel-meta">${escapeHtml(formatDateTime(item.timestamp))}</div>
+            </div>
+            <h3 class="timeline-title">${escapeHtml(rule.description || "无规则描述")}</h3>
+            <div class="chip-row" style="margin-top:10px;">
+              ${(stage.candidates || []).map((candidate) => chip(candidate)).join("")}
+              ${(mitrePart.technique_ids || []).map((candidate) => chip(candidate, "stage-chip")).join("")}
+            </div>
+            <div class="timeline-meta">${escapeHtml(ruleLine)}</div>
+            <div class="timeline-meta">${escapeHtml(secondary || "未提取到命令、文件、进程等上下文信息。")}</div>
+            <div class="timeline-meta"><strong>阶段原因：</strong>${escapeHtml(stage.reason || "未记录")}</div>
+          </article>
+        `;
+      }).join("") : `<div class="empty">这条攻击链暂无时间线事件。</div>`;
+
+      els.loadMoreButton.hidden = !state.hasMoreTimeline;
+    }
+
+    async function loadDetail(chainId) {
+      if (!chainId) return;
+      setLoading(true);
+      try {
+        let detail;
+        try {
+          detail = await fetchJson(`/attack-chains/${encodeURIComponent(chainId)}/detail?timeline_limit=${state.timelineLimit}`);
+        } catch (detailError) {
+          const legacy = await fetchJson(`/attack-chains/${encodeURIComponent(chainId)}`);
+          detail = normalizeLegacyDetail(legacy);
+        }
+        state.detail = detail;
+        state.timelineItems = (detail.timeline && detail.timeline.items) ? detail.timeline.items.slice() : [];
+        state.hasMoreTimeline = Boolean(detail.timeline && detail.timeline.has_more);
+        renderChainList();
+        renderDetail();
+      } catch (error) {
+        renderEmpty(`加载攻击链详情失败：${error.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function loadMoreTimeline() {
+      if (!state.selectedId || !state.hasMoreTimeline) return;
+      setLoading(true);
+      try {
+        const payload = await fetchJson(`/attack-chains/${encodeURIComponent(state.selectedId)}/timeline?offset=${state.timelineItems.length}&limit=${state.timelineLimit}`);
+        state.timelineItems = state.timelineItems.concat(payload.items || []);
+        state.hasMoreTimeline = Boolean(payload.has_more);
+        if (state.detail && state.detail.timeline) {
+          state.detail.timeline.total = payload.total;
+          state.detail.timeline.offset = payload.offset;
+          state.detail.timeline.limit = payload.limit;
+          state.detail.timeline.has_more = payload.has_more;
+        }
+        renderDetail();
+      } catch (error) {
+        renderEmpty(`加载更多时间线失败：${error.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function selectChain(chainId) {
+      if (!chainId) return;
+      state.selectedId = chainId;
+      renderChainList();
+      loadDetail(chainId);
+    }
+
+    async function loadChains() {
+      setLoading(true);
+      try {
+        const payload = await fetchJson("/attack-chains?limit=160");
+        state.chains = Array.isArray(payload.items) ? payload.items : [];
+        renderHeroStats();
+        buildStageFilterOptions();
+        applyFilters();
+      } catch (error) {
+        renderEmpty(`读取攻击链列表失败：${error.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    els.searchInput.addEventListener("input", applyFilters);
+    els.severityFilter.addEventListener("change", applyFilters);
+    els.stageFilter.addEventListener("change", applyFilters);
+    els.evaluationResultSelect.addEventListener("change", renderEvaluationSelection);
+    els.refreshButton.addEventListener("click", loadChains);
+    els.refreshEvaluationButton.addEventListener("click", () => loadEvaluationResults(els.evaluationResultSelect.value));
+    els.injectEvaluationButton.addEventListener("click", injectSelectedEvaluation);
+    els.loadMoreButton.addEventListener("click", loadMoreTimeline);
+
+    loadEvaluationResults();
+    loadChains();
+  </script>
+</body>
+</html>

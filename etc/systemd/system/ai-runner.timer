@@ -1,0 +1,21 @@
+
+[Unit]
+
+Description=Run AI analysis every 30 minutes
+
+
+
+[Timer]
+
+OnCalendar=*:0/30
+
+Persistent=true
+AccuracySec=1s
+
+
+
+
+[Install]
+
+WantedBy=timers.target
+

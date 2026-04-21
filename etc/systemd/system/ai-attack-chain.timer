@@ -1,0 +1,23 @@
+
+[Unit]
+
+Description=Run AI Attack Chain Analyzer every 30 minutes
+
+
+
+[Timer]
+
+
+
+OnCalendar=*:0,30
+
+Persistent=true
+
+Unit=ai-attack-chain.service
+
+
+
+[Install]
+
+WantedBy=timers.target
+
